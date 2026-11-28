@@ -85,9 +85,9 @@ const MEDIA_TRACKS = [
 const SLIDES_META = [
   { id: 0, label: "00 الدخول", bg: null },
   { id: 1, label: "01 البداية", bg: img1 },
-  { id: 2, label: "02 الآية", bg: img2 },
-  { id: 3, label: "03 الهيكل", bg: img3 },
-  { id: 4, label: "04 Impact X 5", bg: img4 },
+  { id: 2, label: "02 الهيكل", bg: img3 },
+  { id: 3, label: "03 Impact X 5", bg: img4 },
+  { id: 4, label: "04 الآية", bg: img2 },
   { id: 5, label: "05 التخصصات", bg: img5 },
   { id: 6, label: "06 TOP LEADER", bg: img7 },
   { id: 7, label: "07 XIII", bg: img6 },
@@ -95,7 +95,8 @@ const SLIDES_META = [
   { id: 9, label: "09 IX", bg: img9 },
   { id: 10, label: "10 II", bg: img10 },
   { id: 11, label: "11 XIV", bg: img11 },
-  { id: 12, label: "12 الختام", bg: img12 },
+  { id: 12, label: "12 PODCAST", bg: null },
+  { id: 13, label: "13 الختام", bg: img12 },
 ];
 
 const TEAM_CONFIGS = {
@@ -395,15 +396,19 @@ export default function App() {
   const [s1Typed, setS1Typed] = useState("");
   const [s1SubReady, setS1SubReady] = useState(false);
 
-  // Slide 2 states
+  // Matthew 5:16 states (Slide 4)
   const [s2Typed, setS2Typed] = useState("");
   const [s2RefReady, setS2RefReady] = useState(false);
 
-  // Slide 3 states
+  // Committee Structure state (Slide 2)
   const [s3Opened, setS3Opened] = useState(false);
 
-  // Slide 4 states
+  // IMPACT states (Slide 3)
+  const [s4Revealed, setS4Revealed] = useState(false);
   const [s4Expanded, setS4Expanded] = useState(false);
+
+  // Podcast announcement state
+  const [podcastRevealed, setPodcastRevealed] = useState(false);
 
   // Slide 5 states
   const [s5OpenTrack, setS5OpenTrack] = useState(null);
@@ -412,7 +417,7 @@ export default function App() {
   const [s6Stage, setS6Stage] = useState(0);
 
   const handleNextSlide = () => {
-    setCurrentSlide((prev) => (prev < 12 ? prev + 1 : prev));
+    setCurrentSlide((prev) => (prev < 13 ? prev + 1 : prev));
   };
 
   const handlePrevSlide = () => {
@@ -432,7 +437,9 @@ export default function App() {
   useEffect(() => {
     setMenuOpen(false);
     setS3Opened(false);
+    setS4Revealed(false);
     setS4Expanded(false);
+    setPodcastRevealed(false);
     setS5OpenTrack(null);
     setS6Stage(0);
 
@@ -452,7 +459,7 @@ export default function App() {
       return () => clearInterval(timer);
     }
 
-    if (currentSlide === 2) {
+    if (currentSlide === 4) {
       const verse =
         "«فَلْيُضِئْ نُورُكُمْ هكَذَا قُدَّامَ النَّاسِ، لِكَيْ يَرَوْا أَعْمَالَكُمُ الْحَسَنَةَ، وَيُمَجِّدُوا أَبَاكُمُ الَّذِي فِي السَّمَاوَاتِ»";
       setS2Typed("");
@@ -488,7 +495,7 @@ export default function App() {
         e.key === "ArrowDown" ||
         e.key === "PageDown"
       ) {
-        setCurrentSlide((prev) => (prev < 12 ? prev + 1 : prev));
+        setCurrentSlide((prev) => (prev < 13 ? prev + 1 : prev));
       } else if (
         e.key === "ArrowRight" ||
         e.key === "ArrowUp" ||
@@ -590,7 +597,7 @@ export default function App() {
                 <span className="dock-brand">
                   A3LMY100 <span>• 2026/2027</span>
                 </span>
-                <span className="dock-counter">{currentSlide} / 12</span>
+                <span className="dock-counter" dir="ltr">{currentSlide} / 13</span>
               </div>
 
               <div className="drawer-slides-list">
@@ -661,8 +668,8 @@ export default function App() {
           </section>
         )}
 
-        {/* SLIDE 2 */}
-        {currentSlide === 2 && (
+        {/* SLIDE 4: MATTHEW 5:16 */}
+        {currentSlide === 4 && (
           <section className="slide-inner slide-2">
             <div className="verse-handwriting-box">
               <p className="verse-handwriting-text">{s2Typed}</p>
@@ -673,8 +680,8 @@ export default function App() {
           </section>
         )}
 
-        {/* SLIDE 3 */}
-        {currentSlide === 3 && (
+        {/* SLIDE 2: COMMITTEE STRUCTURE */}
+        {currentSlide === 2 && (
           <section className="slide-inner slide-3">
             <button
               type="button"
@@ -733,16 +740,25 @@ export default function App() {
           </section>
         )}
 
-        {/* SLIDE 4 */}
-        {currentSlide === 4 && (
+        {/* SLIDE 3: IMPACT X 5 */}
+        {currentSlide === 3 && (
           <section className="slide-inner slide-4">
-            <div
+            <button
+              type="button"
               className={`impact-hero-trigger ${s4Expanded ? "expanded" : ""}`}
-              onClick={() => setS4Expanded(true)}
+              aria-label={s4Revealed ? "Reveal the IMPACT details" : "Reveal IMPACT"}
+              onClick={() => {
+                if (!s4Revealed) setS4Revealed(true);
+                else setS4Expanded(true);
+              }}
             >
-              <span className="impact-word">IMPACT</span>
+              {s4Revealed ? (
+                <span className="impact-word">IMPACT</span>
+              ) : (
+                <span className="impact-symbol" aria-hidden="true">|</span>
+              )}
               <span className="impact-x5-burst">X 5</span>
-            </div>
+            </button>
 
             {s4Expanded && (
               <div className="impact-details-cascade">
@@ -843,9 +859,39 @@ export default function App() {
           />
         )}
 
-        {/* SLIDE 12 (THANK YOU) */}
+        {/* SLIDE 12: PODCAST ANNOUNCEMENT */}
         {currentSlide === 12 && (
-          <section className="slide-inner slide-12">
+          <section className="slide-inner podcast-slide" aria-live="polite">
+            {!podcastRevealed ? (
+              <button
+                type="button"
+                className="podcast-trigger"
+                onClick={() => setPodcastRevealed(true)}
+                aria-label="Reveal the podcast announcement"
+              >
+                !
+              </button>
+            ) : (
+              <div className="podcast-announcement">
+                <h1 className="podcast-word">PODCAST</h1>
+                <h2 className="podcast-leader">BISHOY MICHAEL</h2>
+                <p className="podcast-role">Podcast Leader</p>
+                <button
+                  type="button"
+                  className="podcast-replay"
+                  onClick={() => setPodcastRevealed(false)}
+                  aria-label="Replay the podcast announcement"
+                >
+                  ↺
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* SLIDE 13: THANK YOU */}
+        {currentSlide === 13 && (
+          <section className="slide-inner slide-13">
             <div className="thank-you-showcase" dir="ltr">
               <div className="ty-aura-ring" aria-hidden="true" />
               <div className="ty-scan-beam" aria-hidden="true" />
@@ -879,14 +925,14 @@ export default function App() {
           type="button"
           className="bottom-arrow-btn arrow-right-btn"
           onClick={handleNextSlide}
-          disabled={currentSlide === 12}
+          disabled={currentSlide === 13}
           aria-label="الصفحة التالية"
           title="التالي"
         >
           ›
         </button>
 
-        <span className="bottom-slide-indicator">{currentSlide} / 12</span>
+        <span className="bottom-slide-indicator" dir="ltr">{currentSlide} / 13</span>
 
         <button
           type="button"

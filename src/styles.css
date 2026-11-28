@@ -584,6 +584,27 @@ html,
   padding: 14px 24px;
   border-radius: 26px;
   max-width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.impact-hero-trigger:focus-visible,
+.podcast-trigger:focus-visible,
+.podcast-replay:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 6px;
+}
+
+.impact-symbol {
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(3.2rem, 9vw, 7.2rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--crimson-bright);
+  text-shadow: 0 0 26px rgba(255, 31, 61, 0.7);
+  animation: fadeInSimple 0.35s ease both;
 }
 
 .impact-word {
@@ -1233,6 +1254,101 @@ html,
   height: 4px;
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--crimson-bright), transparent);
+}
+
+/* SLIDE 12: PODCAST ANNOUNCEMENT */
+.podcast-slide {
+  gap: 28px;
+}
+
+.podcast-trigger {
+  width: clamp(112px, 24vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--crimson-bright);
+  background: radial-gradient(circle, rgba(201, 14, 39, 0.35), rgba(6, 7, 9, 0.94) 70%);
+  color: #ffffff;
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 34px rgba(255, 31, 61, 0.42);
+  transition: transform 0.2s ease;
+}
+
+.podcast-trigger:hover {
+  transform: scale(1.05);
+}
+
+.podcast-announcement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.6vh, 24px);
+  max-width: 100%;
+}
+
+.podcast-word,
+.podcast-leader,
+.podcast-role {
+  opacity: 0;
+  animation: podcastReveal 0.6s ease forwards;
+}
+
+.podcast-word {
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  text-shadow: 0 0 32px rgba(255, 31, 61, 0.55);
+}
+
+.podcast-leader {
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(1.65rem, 6vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  animation-delay: 0.35s;
+}
+
+.podcast-role {
+  color: var(--crimson-bright);
+  font-size: clamp(1.1rem, 3vw, 1.8rem);
+  font-weight: 800;
+  animation-delay: 0.7s;
+}
+
+.podcast-replay {
+  margin-top: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--panel-black);
+  color: #ffffff;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+@keyframes podcastReveal {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .podcast-trigger,
+  .impact-symbol,
+  .podcast-word,
+  .podcast-leader,
+  .podcast-role {
+    animation: none;
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
 }
 
 /* =========================================
