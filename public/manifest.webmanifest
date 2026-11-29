@@ -1,0 +1,27 @@
+{
+  "name": "A3LMY100 — اللجنة الإعلامية",
+  "short_name": "A3LMY100",
+  "description": "العرض التفاعلي للجنة الإعلامية — مجموعة أم النور الكشفية 2026 / 2027",
+  "start_url": "/Presentation-Code/",
+  "scope": "/Presentation-Code/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#060709",
+  "theme_color": "#060709",
+  "icons": [
+    {
+      "src": "/Presentation-Code/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Presentation-Code/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

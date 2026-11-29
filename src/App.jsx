@@ -1,234 +1,35 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo, memo } from "react";
 import "./styles.css";
-import img1 from "../Images/1.png";
-import img2 from "../Images/2.jpg";
-import img3 from "../Images/3.jpg";
-import img4 from "../Images/4.jpg";
-import img5 from "../Images/5.jpg";
-import img6 from "../Images/6.jpg";
-import img7 from "../Images/7.jpg";
-import img8 from "../Images/8.jpg";
-import img9 from "../Images/9.jpg";
-import img10 from "../Images/10.jpg";
-import img11 from "../Images/11.jpg";
-import img12 from "../Images/12.png";
-import logoLgna from "../Images/logo lgna.png";
+import {
+  INITIAL_TEAMS,
+  LOGO_ASSET,
+  MEDIA_TRACKS,
+  SLIDES_META,
+} from "./data/presentationData";
+import {
+  FullscreenBackground,
+  TypewriterHero,
+  TypewriterVerse,
+} from "./components/SlideVisuals";
+import { loadPresentationTeams } from "./services/publicRoster";
 
-const INITIAL_XIII_MEMBERS = [
-  "ماريو جرجس",
-  "فيرو اشرف",
-  "جورج موسي",
-  "ابانوب اسامة",
-  "مايكل نبيل",
-  "افرايم نبيل",
-  "كيرلس عزت",
-  "ابانوب فتحي",
-  "عبدالله فتحي",
-  "ميرهان غبريال",
-  "توماس اشرف",
-  "جون حنا",
-  "مادونا هاني",
-  "مينا رزق",
-  "يوسف فوكية",
-  "بولا عصام",
-  "عادل عيد",
-  "مارينا ميخائيل",
-  "ابانوب جرجس",
-  "كيرلس نان",
-];
+const TOTAL_SLIDES = SLIDES_META.length - 1; // 0..13 (14 slides total)
 
-const MEDIA_TRACKS = [
-  {
-    id: "video",
-    en: "VIDEO",
-    ar: "فيديو",
-    desc: "لقطات الأنشطة والمعسكرات",
-    icon: "🎬",
-  },
-  {
-    id: "photo",
-    en: "PHOTO",
-    ar: "تصوير فوتوغرافي",
-    desc: "كاميرات وإضاءة وكادرات",
-    icon: "📸",
-  },
-  {
-    id: "edit",
-    en: "EDIT",
-    ar: "معالجة وتعديل",
-    desc: "تنقية وألوان وريتوتش",
-    icon: "✨",
-  },
-  {
-    id: "graphic",
-    en: "GRAPHIC DESIGNER",
-    ar: "تصميم جرافيك",
-    desc: "بوسترات وهوية وسوشيال ميديا",
-    icon: "🎨",
-  },
-  {
-    id: "editor",
-    en: "VIDEO EDITOR",
-    ar: "مونتاج فيديو",
-    desc: "قص ودمج وصوت وتلوين",
-    icon: "🎞️",
-  },
-  {
-    id: "drone",
-    en: "DRONE",
-    ar: "تصوير درون",
-    desc: "لقطات سينمائية من فوق",
-    icon: "🚁",
-  },
-];
-
-const SLIDES_META = [
-  { id: 0, label: "00 الدخول", bg: null },
-  { id: 1, label: "01 البداية", bg: img1 },
-  { id: 2, label: "02 الهيكل", bg: img3 },
-  { id: 3, label: "03 Impact X 5", bg: img4 },
-  { id: 4, label: "04 الآية", bg: img2 },
-  { id: 5, label: "05 التخصصات", bg: img5 },
-  { id: 6, label: "06 TOP LEADER", bg: img7 },
-  { id: 7, label: "07 XIII", bg: img6 },
-  { id: 8, label: "08 XVIII", bg: img8 },
-  { id: 9, label: "09 IX", bg: img9 },
-  { id: 10, label: "10 II", bg: img10 },
-  { id: 11, label: "11 XIV", bg: img11 },
-  { id: 12, label: "12 PODCAST", bg: null },
-  { id: 13, label: "13 الختام", bg: img12 },
-];
-
-const TEAM_CONFIGS = {
-  7: {
-    storageKey: "a3lmy100_team_xiii_v1",
-    teamName: "impact • XIII",
-    mode: "single_leader",
-    leader: "يؤانا طارق",
-    defaultMembers: INITIAL_XIII_MEMBERS,
-    placeholderSlots: 0,
-  },
-  8: {
-    storageKey: "a3lmy100_team_xviii_v1",
-    teamName: "IMPACT XVIII",
-    mode: "dual_x",
-    leftLeader: "فادي كمال",
-    rightLeader: "مرثا نعمت الله",
-    defaultMembers: [],
-    placeholderSlots: 15,
-  },
-  9: {
-    storageKey: "a3lmy100_team_ix_v1",
-    teamName: "IMPACT IX",
-    mode: "dual_x",
-    leftLeader: "مادونا هاني",
-    rightLeader: "مايكل إكرامي",
-    defaultMembers: [],
-    placeholderSlots: 15,
-  },
-  10: {
-    storageKey: "a3lmy100_team_ii_v1",
-    teamName: "IMPACT II",
-    mode: "dual_x",
-    leftLeader: "فيرو اشرف",
-    rightLeader: "يوسف ممدوح ",
-    defaultMembers: [],
-    placeholderSlots: 15,
-  },
-  11: {
-    storageKey: "a3lmy100_team_xiv_v1",
-    teamName: "IMPACT XIV",
-    mode: "dual_x",
-    leftLeader: "يوسف فوكية",
-    rightLeader: "بولا رأفت",
-    defaultMembers: [],
-    placeholderSlots: 15,
-  },
-};
-
-function RosterSlide({ config }) {
-  const [members, setMembers] = useState(() => {
-    try {
-      const saved = localStorage.getItem(config.storageKey);
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
-    }
-    return config.defaultMembers;
-  });
-
+const RosterSlide = memo(function RosterSlide({ config }) {
   const [leadersRevealed, setLeadersRevealed] = useState(
     config.mode === "single_leader"
   );
-  const [openMenuIdx, setOpenMenuIdx] = useState(null);
-  const [editingIdx, setEditingIdx] = useState(null);
-  const [editValue, setEditValue] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
-  const [newName, setNewName] = useState("");
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(config.storageKey, JSON.stringify(members));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [members, config.storageKey]);
-
-  const handleAddMember = (e) => {
-    e.preventDefault();
-    const trimmed = newName.trim();
-    if (!trimmed) return;
-    setMembers((prev) => [...prev, trimmed]);
-    setNewName("");
-    setIsAdding(false);
-  };
-
-  const handleStartEdit = (idx) => {
-    setEditingIdx(idx);
-    setEditValue(members[idx]);
-    setOpenMenuIdx(null);
-  };
-
-  const handleSaveEdit = (idx) => {
-    const trimmed = editValue.trim();
-    if (trimmed) {
-      setMembers((prev) => prev.map((item, i) => (i === idx ? trimmed : item)));
-    }
-    setEditingIdx(null);
-  };
-
-  const handleDelete = (idx) => {
-    setMembers((prev) => prev.filter((_, i) => i !== idx));
-    setOpenMenuIdx(null);
-  };
-
-  const handleReset = () => {
-    setMembers(config.defaultMembers);
-    setOpenMenuIdx(null);
-  };
-
+  const members = config.members || [];
   const remainingPlaceholders = Math.max(
     0,
-    config.placeholderSlots - members.length - 1
+    (config.placeholderSlots || 0) - members.length
   );
 
   return (
-    <div
-      className="slide-inner roster-slide"
-      onClick={() => setOpenMenuIdx(null)}
-    >
+    <div className="slide-inner roster-slide">
       <div className="roster-top-bar">
         <div className="team-badge-glow">{config.teamName}</div>
-        {config.defaultMembers.length > 0 && (
-          <button
-            type="button"
-            className="subtle-reset-btn"
-            onClick={handleReset}
-            title="استعادة القائمة الأصلية"
-          >
-            ↺
-          </button>
-        )}
       </div>
 
       {config.mode === "single_leader" ? (
@@ -270,114 +71,24 @@ function RosterSlide({ config }) {
           leadersRevealed ? "grid-visible" : "grid-dimmed"
         }`}
       >
-        {members.map((name, idx) => (
+        {members.map((member, idx) => (
           <div
-            key={`${name}-${idx}`}
-            className={`member-pill-card ${
-              openMenuIdx === idx ? "menu-open" : ""
-            }`}
+            key={member.id || `${member.name}-${idx}`}
+            className="member-pill-card"
             style={{ animationDelay: `${idx * 0.04}s` }}
           >
-            {editingIdx === idx ? (
-              <div
-                className="inline-edit-box"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <input
-                  type="text"
-                  value={editValue}
-                  autoFocus
-                  onChange={(e) => setEditValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleSaveEdit(idx);
-                    if (e.key === "Escape") setEditingIdx(null);
-                  }}
-                />
-                <button type="button" onClick={() => handleSaveEdit(idx)}>
-                  ✓
-                </button>
-              </div>
-            ) : (
-              <>
-                <span className="member-pill-text">{name}</span>
-                <div
-                  className="pill-menu-wrapper"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    className="three-dots-btn"
-                    onClick={() =>
-                      setOpenMenuIdx(openMenuIdx === idx ? null : idx)
-                    }
-                    aria-label="خيارات"
-                  >
-                    ⋮
-                  </button>
-                  {openMenuIdx === idx && (
-                    <div className="pill-dropdown-menu">
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(idx)}
-                      >
-                        تغيير الاسم
-                      </button>
-                      <button
-                        type="button"
-                        className="danger"
-                        onClick={() => handleDelete(idx)}
-                      >
-                        حذف
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </>
+            <span className="member-pill-text">{member.name}</span>
+            {member.role && (
+              <span className="member-role-badge">{member.role}</span>
             )}
           </div>
         ))}
-
-        {isAdding ? (
-          <form
-            className="member-pill-card add-input-card"
-            onSubmit={handleAddMember}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <input
-              type="text"
-              placeholder="اكتب الاسم..."
-              value={newName}
-              autoFocus
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setIsAdding(false);
-              }}
-            />
-            <button type="submit">✓</button>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="member-pill-card add-plus-card"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsAdding(true);
-            }}
-            title="إضافة اسم جديد"
-          >
-            <span className="plus-symbol">+</span>
-          </button>
-        )}
 
         {Array.from({ length: remainingPlaceholders }).map((_, i) => (
           <div
             key={`slot-${i}`}
             className="member-pill-card empty-slot-card"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsAdding(true);
-            }}
-            title="اضغط لإضافة اسم"
+            aria-hidden="true"
           >
             <span className="slot-dash">—</span>
           </div>
@@ -385,6 +96,25 @@ function RosterSlide({ config }) {
       </div>
     </div>
   );
+});
+
+function preloadBackground(bg) {
+  if (!bg || typeof Image === "undefined") return;
+  const img = new Image();
+  img.decoding = "async";
+  img.src = bg.webp;
+}
+
+function formatShortTimestamp(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString("ar-EG", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+  } catch {
+    return "";
+  }
 }
 
 export default function App() {
@@ -392,48 +122,88 @@ export default function App() {
   const [introExiting, setIntroExiting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Slide 1 states
-  const [s1Typed, setS1Typed] = useState("");
-  const [s1SubReady, setS1SubReady] = useState(false);
+  // Centralized team roster state (published or admin draft preview)
+  const [rosterState, setRosterState] = useState({
+    teams: INITIAL_TEAMS,
+    source: "seed",
+    isPreview: false,
+    isStale: false,
+    offline: typeof navigator !== "undefined" ? !navigator.onLine : false,
+    version: null,
+    publishedAt: null,
+    fetchedAt: null,
+  });
 
-  // Matthew 5:16 states (Slide 4)
-  const [s2Typed, setS2Typed] = useState("");
-  const [s2RefReady, setS2RefReady] = useState(false);
-
-  // Committee Structure state (Slide 2)
+  // Slide 2: Committee Structure
   const [s3Opened, setS3Opened] = useState(false);
 
-  // IMPACT states (Slide 3)
+  // Slide 3: IMPACT X 5
   const [s4Revealed, setS4Revealed] = useState(false);
   const [s4Expanded, setS4Expanded] = useState(false);
 
-  // Podcast announcement state
-  const [podcastRevealed, setPodcastRevealed] = useState(false);
-
-  // Slide 5 states
+  // Slide 5: Media Tracks
   const [s5OpenTrack, setS5OpenTrack] = useState(null);
 
-  // Slide 6 (Top Leader) states: 0 = "؟", 1 = "TOP LEADER", 2 = "Names"
+  // Slide 6: Top Leader stages (0 = "؟", 1 = "TOP LEADER", 2 = Names)
   const [s6Stage, setS6Stage] = useState(0);
 
-  const handleNextSlide = () => {
-    setCurrentSlide((prev) => (prev < 13 ? prev + 1 : prev));
-  };
+  // Slide 12: Podcast announcement
+  const [podcastRevealed, setPodcastRevealed] = useState(false);
 
-  const handlePrevSlide = () => {
+  const touchStartRef = useRef(null);
+  const preloadedIdsRef = useRef(new Set());
+
+  const isPreviewQuery = useMemo(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).get("preview") === "draft";
+  }, []);
+
+  const refreshTeams = useCallback(async () => {
+    const result = await loadPresentationTeams({ previewDraft: isPreviewQuery });
+    setRosterState(result);
+  }, [isPreviewQuery]);
+
+  useEffect(() => {
+    refreshTeams();
+
+    const handleOnline = () => {
+      refreshTeams();
+    };
+    const handleOffline = () => {
+      setRosterState((prev) => ({ ...prev, offline: true, isStale: true }));
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [refreshTeams]);
+
+  const teamBySlide = useMemo(
+    () => Object.fromEntries(rosterState.teams.map((t) => [t.slideNumber, t])),
+    [rosterState.teams]
+  );
+
+  const handleNextSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev < TOTAL_SLIDES ? prev + 1 : prev));
+  }, []);
+
+  const handlePrevSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev > 0 ? prev - 1 : prev));
-  };
+  }, []);
 
-  const handleEnterFromLogo = () => {
+  const handleEnterFromLogo = useCallback(() => {
     if (introExiting) return;
     setIntroExiting(true);
     setTimeout(() => {
       setCurrentSlide(1);
       setIntroExiting(false);
-    }, 460);
-  };
+    }, 360);
+  }, [introExiting]);
 
-  // Reset per-slide animations on slide change
+  // Reset per-slide interactions & preload ONLY next slide image
   useEffect(() => {
     setMenuOpen(false);
     setS3Opened(false);
@@ -443,37 +213,18 @@ export default function App() {
     setS5OpenTrack(null);
     setS6Stage(0);
 
-    if (currentSlide === 1) {
-      const fullText = "A3LMY100";
-      setS1Typed("");
-      setS1SubReady(false);
-      let i = 0;
-      const timer = setInterval(() => {
-        i += 1;
-        setS1Typed(fullText.slice(0, i));
-        if (i >= fullText.length) {
-          clearInterval(timer);
-          setTimeout(() => setS1SubReady(true), 250);
-        }
-      }, 110);
-      return () => clearInterval(timer);
-    }
-
-    if (currentSlide === 4) {
-      const verse =
-        "«فَلْيُضِئْ نُورُكُمْ هكَذَا قُدَّامَ النَّاسِ، لِكَيْ يَرَوْا أَعْمَالَكُمُ الْحَسَنَةَ، وَيُمَجِّدُوا أَبَاكُمُ الَّذِي فِي السَّمَاوَاتِ»";
-      setS2Typed("");
-      setS2RefReady(false);
-      let i = 0;
-      const timer = setInterval(() => {
-        i += 1;
-        setS2Typed(verse.slice(0, i));
-        if (i >= verse.length) {
-          clearInterval(timer);
-          setTimeout(() => setS2RefReady(true), 300);
-        }
-      }, 38);
-      return () => clearInterval(timer);
+    const nextSlideMeta = SLIDES_META[currentSlide + 1];
+    if (nextSlideMeta?.bg && !preloadedIdsRef.current.has(nextSlideMeta.id)) {
+      const schedulePreload = () => {
+        preloadedIdsRef.current.add(nextSlideMeta.id);
+        preloadBackground(nextSlideMeta.bg);
+      };
+      if (currentSlide === 0 && typeof window.requestIdleCallback === "function") {
+        const idleId = window.requestIdleCallback(schedulePreload, { timeout: 1200 });
+        return () => window.cancelIdleCallback(idleId);
+      }
+      const t = setTimeout(schedulePreload, currentSlide === 0 ? 500 : 120);
+      return () => clearTimeout(t);
     }
   }, [currentSlide]);
 
@@ -495,7 +246,7 @@ export default function App() {
         e.key === "ArrowDown" ||
         e.key === "PageDown"
       ) {
-        setCurrentSlide((prev) => (prev < 13 ? prev + 1 : prev));
+        setCurrentSlide((prev) => (prev < TOTAL_SLIDES ? prev + 1 : prev));
       } else if (
         e.key === "ArrowRight" ||
         e.key === "ArrowUp" ||
@@ -508,8 +259,30 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const activeSlideMeta =
-    SLIDES_META.find((s) => s.id === currentSlide) || SLIDES_META[0];
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0) handleNextSlide();
+    else handlePrevSlide();
+  };
+
+  const activeSlideMeta = SLIDES_META[currentSlide] || SLIDES_META[0];
+  const activeTeamConfig = teamBySlide[currentSlide];
+  const lastUpdatedText = formatShortTimestamp(
+    rosterState.publishedAt || rosterState.fetchedAt
+  );
 
   return (
     <div
@@ -518,18 +291,47 @@ export default function App() {
       onClick={() => {
         if (menuOpen) setMenuOpen(false);
       }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Fullscreen Animated Background Image (Hidden on Slide 0 Black Screen) */}
       {currentSlide !== 0 && activeSlideMeta.bg && (
-        <>
-          <div
-            key={`bg-${currentSlide}`}
-            className="fullscreen-bg-layer"
-            style={{ backgroundImage: `url(${activeSlideMeta.bg})` }}
-          />
-          <div className="fullscreen-vignette-overlay" />
-        </>
+        <FullscreenBackground slideId={currentSlide} bg={activeSlideMeta.bg} />
       )}
+
+      {/* Non-intrusive Status Pill (Draft Preview / Offline / Stale Cache) */}
+      {(rosterState.isPreview || rosterState.offline || rosterState.isStale) &&
+        currentSlide !== 0 && (
+          <div
+            className={`data-status-pill ${
+              rosterState.isPreview ? "preview" : "stale"
+            }`}
+            role="status"
+            aria-live="polite"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {rosterState.isPreview ? (
+              <>
+                <span>معاينة المسودة (غير منشورة)</span>
+                <a href="/Presentation-Code/admin/">لوحة الإدارة</a>
+              </>
+            ) : (
+              <>
+                <span>
+                  {rosterState.offline
+                    ? "وضع عدم الاتصال — قد تكون الأسماء غير محدثة"
+                    : "بيانات مخزنة مؤقتاً — قد تكون غير محدثة"}
+                  {lastUpdatedText ? ` (${lastUpdatedText})` : ""}
+                </span>
+                {!rosterState.offline && (
+                  <button type="button" onClick={refreshTeams}>
+                    تحديث
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
       {/* Logo Trigger Button for Slides Menu (Closed by Default) */}
       {currentSlide !== 0 && (
@@ -546,58 +348,28 @@ export default function App() {
             title="قائمة السلايدات"
           >
             <span className="logo-continuous-aura" aria-hidden="true" />
-            <span className="logo-shutter-arc" aria-hidden="true" />
-            <img
-              src={logoLgna}
-              alt="Om ElNour Logo"
-              className="logo-trigger-img"
-            />
+            <picture>
+              <source type="image/webp" srcSet={LOGO_ASSET.webp} />
+              <img
+                src={LOGO_ASSET.fallback}
+                alt="Om ElNour Logo"
+                className="logo-trigger-img"
+                width="54"
+                height="54"
+                decoding="async"
+              />
+            </picture>
           </button>
 
           {menuOpen && (
-            <nav
-              className="corner-slides-drawer"
-              aria-label="السلايدات"
-              onPointerMove={(e) => {
-                const items = e.currentTarget.querySelectorAll(
-                  ".drawer-slide-item"
-                );
-                const pointerY = e.clientY;
-                items.forEach((el) => {
-                  const rect = el.getBoundingClientRect();
-                  const centerY = rect.top + rect.height / 2;
-                  const dist = Math.abs(pointerY - centerY);
-                  const radius = 115;
-                  if (dist < radius) {
-                    const factor = 1 - dist / radius;
-                    const scale = 1 + factor * 0.06;
-                    const shiftX = -factor * 6;
-                    el.style.setProperty("--wave-scale", scale.toFixed(3));
-                    el.style.setProperty("--wave-x", `${shiftX.toFixed(1)}px`);
-                    el.classList.add("is-hovered-wave");
-                  } else {
-                    el.style.setProperty("--wave-scale", "1");
-                    el.style.setProperty("--wave-x", "0px");
-                    el.classList.remove("is-hovered-wave");
-                  }
-                });
-              }}
-              onPointerLeave={(e) => {
-                const items = e.currentTarget.querySelectorAll(
-                  ".drawer-slide-item"
-                );
-                items.forEach((el) => {
-                  el.style.setProperty("--wave-scale", "1");
-                  el.style.setProperty("--wave-x", "0px");
-                  el.classList.remove("is-hovered-wave");
-                });
-              }}
-            >
+            <nav className="corner-slides-drawer" aria-label="السلايدات">
               <div className="drawer-header">
                 <span className="dock-brand">
                   A3LMY100 <span>• 2026/2027</span>
                 </span>
-                <span className="dock-counter" dir="ltr">{currentSlide} / 13</span>
+                <span className="dock-counter" dir="ltr">
+                  {currentSlide} / {TOTAL_SLIDES}
+                </span>
               </div>
 
               <div className="drawer-slides-list">
@@ -628,7 +400,7 @@ export default function App() {
 
       {/* Main Slide Stage */}
       <main className="slides-stage">
-        {/* SLIDE 0: BLACK SCREEN + PULSING LOGO ENTRY */}
+        {/* SLIDE 0: BLACK SCREEN + LOGO ENTRY */}
         {currentSlide === 0 && (
           <section
             className={`slide-inner slide-0-splash ${
@@ -643,42 +415,23 @@ export default function App() {
               title="اضغط للدخول"
             >
               <span className="splash-logo-halo" aria-hidden="true" />
-              <img
-                src={logoLgna}
-                alt="Om ElNour Media Logo"
-                className="splash-logo-img"
-              />
+              <picture>
+                <source type="image/webp" srcSet={LOGO_ASSET.webp} />
+                <img
+                  src={LOGO_ASSET.fallback}
+                  alt="Om ElNour Media Logo"
+                  className="splash-logo-img"
+                  width="250"
+                  height="250"
+                  fetchPriority="high"
+                />
+              </picture>
             </button>
           </section>
         )}
 
-        {/* SLIDE 1 */}
-        {currentSlide === 1 && (
-          <section className="slide-inner slide-1">
-            <h1 className="hero-typewriter">
-              {s1Typed}
-              <span className="typing-cursor">|</span>
-            </h1>
-            <p className={`hero-subtitle ${s1SubReady ? "show" : ""}`}>
-              اللجنة الإعلامية — مجموعة أم النور الكشفية
-            </p>
-            <div className={`hero-season-glow ${s1SubReady ? "show" : ""}`}>
-              2026 / 2027
-            </div>
-          </section>
-        )}
-
-        {/* SLIDE 4: MATTHEW 5:16 */}
-        {currentSlide === 4 && (
-          <section className="slide-inner slide-2">
-            <div className="verse-handwriting-box">
-              <p className="verse-handwriting-text">{s2Typed}</p>
-              <div className={`verse-ref-glow ${s2RefReady ? "show" : ""}`}>
-                (متى ٥: ١٦)
-              </div>
-            </div>
-          </section>
-        )}
+        {/* SLIDE 1: A3LMY100 */}
+        {currentSlide === 1 && <TypewriterHero />}
 
         {/* SLIDE 2: COMMITTEE STRUCTURE */}
         {currentSlide === 2 && (
@@ -700,7 +453,6 @@ export default function App() {
                   <div className="structure-bar primary-bar">ق. كيرلس نان</div>
                 </div>
 
-                {/* Animated Branching Arrows */}
                 <div className="dual-arrows-svg-wrap">
                   <svg
                     viewBox="0 0 400 90"
@@ -755,7 +507,9 @@ export default function App() {
               {s4Revealed ? (
                 <span className="impact-word">IMPACT</span>
               ) : (
-                <span className="impact-symbol" aria-hidden="true">|</span>
+                <span className="impact-symbol" aria-hidden="true">
+                  |
+                </span>
               )}
               <span className="impact-x5-burst">X 5</span>
             </button>
@@ -778,7 +532,10 @@ export default function App() {
           </section>
         )}
 
-        {/* SLIDE 5 */}
+        {/* SLIDE 4: MATTHEW 5:16 */}
+        {currentSlide === 4 && <TypewriterVerse />}
+
+        {/* SLIDE 5: MEDIA COMMITTEE */}
         {currentSlide === 5 && (
           <section className="slide-inner slide-5">
             <h2 className="tracks-main-heading">اللجنة الإعلامية</h2>
@@ -809,7 +566,7 @@ export default function App() {
           </section>
         )}
 
-        {/* SLIDE 6 (TOP LEADER) */}
+        {/* SLIDE 6: TOP LEADER */}
         {currentSlide === 6 && (
           <section className="slide-inner slide-6">
             {s6Stage === 0 && (
@@ -851,12 +608,9 @@ export default function App() {
           </section>
         )}
 
-        {/* SLIDES 7, 8, 9, 10, 11 (TEAM ROSTERS) */}
-        {TEAM_CONFIGS[currentSlide] && (
-          <RosterSlide
-            key={`roster-${currentSlide}`}
-            config={TEAM_CONFIGS[currentSlide]}
-          />
+        {/* SLIDES 7, 8, 9, 10, 11: TEAM ROSTERS (READ-ONLY PUBLIC) */}
+        {activeTeamConfig && (
+          <RosterSlide key={`roster-${currentSlide}`} config={activeTeamConfig} />
         )}
 
         {/* SLIDE 12: PODCAST ANNOUNCEMENT */}
@@ -925,14 +679,16 @@ export default function App() {
           type="button"
           className="bottom-arrow-btn arrow-right-btn"
           onClick={handleNextSlide}
-          disabled={currentSlide === 13}
+          disabled={currentSlide === TOTAL_SLIDES}
           aria-label="الصفحة التالية"
           title="التالي"
         >
           ›
         </button>
 
-        <span className="bottom-slide-indicator" dir="ltr">{currentSlide} / 13</span>
+        <span className="bottom-slide-indicator" dir="ltr">
+          {currentSlide} / {TOTAL_SLIDES}
+        </span>
 
         <button
           type="button"

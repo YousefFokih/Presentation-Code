@@ -1,0 +1,5 @@
+# Environment secrets & local overrides (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+*.local
