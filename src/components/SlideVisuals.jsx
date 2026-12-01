@@ -85,26 +85,56 @@ export const TypewriterHero = memo(function TypewriterHero() {
 export const TypewriterVerse = memo(function TypewriterVerse() {
   const verse =
     "«فَلْيُضِئْ نُورُكُمْ هكَذَا قُدَّامَ النَّاسِ، لِكَيْ يَرَوْا أَعْمَالَكُمُ الْحَسَنَةَ، وَيُمَجِّدُوا أَبَاكُمُ الَّذِي فِي السَّمَاوَاتِ»";
-  const [typed, setTyped] = useState("");
   const [refReady, setRefReady] = useState(false);
+  const textContainerRef = useRef(null);
+  const textNodeRef = useRef(null);
+  const completedRef = useRef(false);
   const timerRef = useRef(null);
   const refTimerRef = useRef(null);
 
   useEffect(() => {
+    const textContainer = textContainerRef.current;
+    if (!textContainer) return undefined;
+
+    const textNode = document.createTextNode("");
+    textContainer.replaceChildren(textNode);
+    textNodeRef.current = textNode;
+
+    const showCompleteVerse = () => {
+      completedRef.current = true;
+      textNode.data = verse;
+    };
+
+    if (completedRef.current) {
+      showCompleteVerse();
+      setRefReady(true);
+      return () => {
+        if (textNodeRef.current === textNode) textNodeRef.current = null;
+      };
+    }
+
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
-      setTyped(verse);
+      showCompleteVerse();
       setRefReady(true);
-      return;
+      return () => {
+        if (textNodeRef.current === textNode) textNodeRef.current = null;
+      };
     }
 
     let i = 0;
     timerRef.current = setInterval(() => {
+      if (completedRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+        return;
+      }
+
       i += 1;
-      setTyped(verse.slice(0, i));
+      textNode.appendData(verse[i - 1]);
       if (i >= verse.length) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -115,10 +145,12 @@ export const TypewriterVerse = memo(function TypewriterVerse() {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (refTimerRef.current) clearTimeout(refTimerRef.current);
+      if (textNodeRef.current === textNode) textNodeRef.current = null;
     };
   }, [verse]);
 
   const handleRevealNow = () => {
+    completedRef.current = true;
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
@@ -128,15 +160,28 @@ export const TypewriterVerse = memo(function TypewriterVerse() {
       refTimerRef.current = null;
     }
     if (!refReady) {
-      setTyped(verse);
+      if (textNodeRef.current) textNodeRef.current.data = verse;
       setRefReady(true);
     }
   };
 
   return (
-    <section className="slide-inner slide-2" onClick={handleRevealNow}>
+    <section
+      className="slide-inner slide-2"
+      role="button"
+      tabIndex={0}
+      aria-label="انقر أو اضغط Enter لعرض الآية كاملة"
+      aria-expanded={refReady}
+      onClick={handleRevealNow}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleRevealNow();
+        }
+      }}
+    >
       <div className="verse-handwriting-box">
-        <p className="verse-handwriting-text">{typed}</p>
+        <p className="verse-handwriting-text" ref={textContainerRef} />
         <div className={`verse-ref-glow ${refReady ? "show" : ""}`}>
           (متى ٥: ١٦)
         </div>

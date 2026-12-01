@@ -71,10 +71,19 @@ self.addEventListener("fetch", (event) => {
   ) {
     event.respondWith(
       fetch(request.url, { cache: "no-store" })
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
+        .then(async (initialResponse) => {
+          // WebKit can reject redirected responses returned by a service worker.
+          // Fetch the final URL directly and never cache a redirect response.
+          const response = initialResponse?.redirected
+            ? await fetch(initialResponse.url, { cache: "no-store" })
+            : initialResponse;
+
+          if (response && response.ok && !response.redirected) {
+            const cacheWrite = caches
+              .open(SHELL_CACHE)
+              .then((cache) => cache.put(request, response.clone()))
+              .catch(() => {});
+            event.waitUntil(cacheWrite);
           }
           return response;
         })

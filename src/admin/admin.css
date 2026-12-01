@@ -151,6 +151,21 @@ body {
   margin-bottom: 16px;
 }
 
+.admin-setup-warning {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.2), var(--panel));
+}
+
+.admin-setup-warning h2 {
+  margin-bottom: 8px;
+  color: #fde68a;
+}
+
+.admin-setup-warning p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
 .login-wrapper {
   min-height: 100dvh;
   display: flex;

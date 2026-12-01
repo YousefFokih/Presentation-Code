@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { INITIAL_TEAMS } from "../data/presentationData";
 import {
   getSupabaseClient,
   isSupabaseConfigured,
@@ -60,6 +59,7 @@ export default function AdminApp() {
 
   // Dashboard state
   const [teams, setTeams] = useState([]);
+  const [databaseSetupError, setDatabaseSetupError] = useState(false);
   const [selectedTeamId, setSelectedTeamId] = useState("xiii");
   const [dirtyTeams, setDirtyTeams] = useState(() => new Set());
   const [revisions, setRevisions] = useState([]);
@@ -120,6 +120,7 @@ export default function AdminApp() {
       ]);
 
       if (teamsRes.error || membersRes.error || revRes.error) {
+        setDatabaseSetupError(false);
         showToast(
           "error",
           teamsRes.error?.message ||
@@ -129,7 +130,8 @@ export default function AdminApp() {
         );
       } else {
         const mapped = mapRowsToTeams(teamsRes.data, membersRes.data);
-        setTeams(mapped.length ? mapped : INITIAL_TEAMS);
+        setDatabaseSetupError(mapped.length === 0);
+        setTeams(mapped);
         setRevisions(revRes.data || []);
         setDirtyTeams(new Set());
       }
@@ -161,6 +163,7 @@ export default function AdminApp() {
         setIsAdmin(false);
         setTeams([]);
         setRevisions([]);
+        setDatabaseSetupError(false);
       }
     });
 
@@ -612,11 +615,24 @@ export default function AdminApp() {
       </header>
 
       {feedback && (
-        <div className={`alert alert-${feedback.type}`}>{feedback.text}</div>
+        <div
+          className={`alert alert-${feedback.type}`}
+          role={feedback.type === "error" ? "alert" : "status"}
+          aria-live={feedback.type === "error" ? "assertive" : "polite"}
+        >
+          {feedback.text}
+        </div>
       )}
 
       {loadingData ? (
         <div className="card">جاري تحميل بيانات الفرق والمراجعات...</div>
+      ) : databaseSetupError ? (
+        <section className="card admin-setup-warning" role="alert">
+          <h2>قاعدة البيانات لم تكتمل بعد</h2>
+          <p>
+            اتصل بمسؤول لإكمال إعداد الفرق في Supabase وتشغيل ملف البيانات الأولية. لن نعرض بيانات تجريبية أو نسمح بحفظها بدلاً من بيانات قاعدة البيانات.
+          </p>
+        </section>
       ) : (
         <>
           <div className="team-tabs" role="tablist" aria-label="الفرق">
@@ -982,7 +998,16 @@ export default function AdminApp() {
           className="modal-backdrop"
           onClick={() => setInspectedRevision(null)}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="revision-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setInspectedRevision(null);
+            }}
+          >
             <div
               style={{
                 display: "flex",
@@ -991,7 +1016,9 @@ export default function AdminApp() {
                 marginBottom: 14,
               }}
             >
-              <h3>محتوى النسخة v{inspectedRevision.version_number}</h3>
+              <h3 id="revision-dialog-title">
+                محتوى النسخة v{inspectedRevision.version_number}
+              </h3>
               <button
                 type="button"
                 className="btn btn-sm"

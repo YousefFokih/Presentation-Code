@@ -1501,6 +1501,548 @@ html,
   color: #fecaca;
 }
 
+/* =========================================
+   A3LMY100 MOTION SYSTEM & SLIDE FINISH
+========================================= */
+:root {
+  --motion-ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --motion-slide-duration: 420ms;
+  --motion-reveal-duration: 620ms;
+}
+
+@keyframes motionHeroArrival {
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes motionStructureArrival {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes motionImpactArrival {
+  from { opacity: 0; transform: translate3d(-18px, 0, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes motionVerseArrival {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes motionGridArrival {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes motionSpotlightArrival {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes motionPodcastArrival {
+  from { opacity: 0; transform: translate3d(0, 0, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes motionHaloReveal {
+  0% { opacity: 0; transform: scale(0.78); }
+  65% { opacity: 0.8; transform: scale(1.12); }
+  100% { opacity: 0.55; transform: scale(1); }
+}
+
+@keyframes motionUnderlineReveal {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes motionMemberReveal {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes motionThankYouLetter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) rotateX(-18deg); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0); }
+}
+
+/* CSS entrance fallback for browsers without the View Transitions API. */
+.presentation-viewport:not(.has-view-transitions) .slide-0-splash .splash-logo-halo {
+  animation: motionHaloReveal 900ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-1 {
+  animation: motionHeroArrival 620ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-3 {
+  animation: motionStructureArrival 460ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-4 {
+  animation: motionImpactArrival 480ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-2 {
+  animation: motionVerseArrival 520ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-5 {
+  animation: motionGridArrival 480ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-6 {
+  animation: motionSpotlightArrival 520ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .roster-slide {
+  animation: motionGridArrival 460ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .podcast-slide {
+  animation: motionPodcastArrival 620ms var(--motion-ease-out) both;
+}
+
+.presentation-viewport:not(.has-view-transitions) .slide-13 {
+  animation: motionSpotlightArrival 600ms var(--motion-ease-out) both;
+}
+
+/* Native transitions provide both an outgoing and incoming frame when available. */
+.has-view-transitions .slide-inner {
+  view-transition-name: a3lmy-presentation-slide;
+  animation: none;
+}
+
+::view-transition-group(a3lmy-presentation-slide) {
+  animation-duration: var(--motion-slide-duration);
+  animation-timing-function: var(--motion-ease-in-out);
+}
+
+@keyframes slideFrameForwardOut {
+  to { opacity: 0; transform: translate3d(22px, 0, 0) scale(0.99); }
+}
+
+@keyframes slideFrameForwardIn {
+  from { opacity: 0; transform: translate3d(-22px, 0, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes slideFrameBackwardOut {
+  to { opacity: 0; transform: translate3d(-22px, 0, 0) scale(0.99); }
+}
+
+@keyframes slideFrameBackwardIn {
+  from { opacity: 0; transform: translate3d(22px, 0, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+html[data-slide-direction="forward"]::view-transition-old(a3lmy-presentation-slide) {
+  animation: slideFrameForwardOut 220ms var(--motion-ease-in-out) both;
+}
+
+html[data-slide-direction="forward"]::view-transition-new(a3lmy-presentation-slide) {
+  animation: slideFrameForwardIn 360ms var(--motion-ease-out) both;
+}
+
+html[data-slide-direction="backward"]::view-transition-old(a3lmy-presentation-slide) {
+  animation: slideFrameBackwardOut 220ms var(--motion-ease-in-out) both;
+}
+
+html[data-slide-direction="backward"]::view-transition-new(a3lmy-presentation-slide) {
+  animation: slideFrameBackwardIn 360ms var(--motion-ease-out) both;
+}
+
+/* Keep the opening branded and focused without a continuous glow animation. */
+.slide-0-splash {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(139, 0, 20, 0.16), transparent 46%),
+    #040507;
+}
+
+.slide-0-splash::before {
+  content: "";
+  position: absolute;
+  width: min(82vw, 760px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 31, 61, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.splash-logo-halo {
+  box-shadow: 0 0 32px rgba(255, 31, 61, 0.16);
+}
+
+.logo-continuous-aura {
+  animation: none;
+  opacity: 0.72;
+  transition: transform 240ms var(--motion-ease-out), opacity 240ms ease;
+}
+
+.logo-menu-btn:hover .logo-continuous-aura,
+.logo-menu-btn.open .logo-continuous-aura {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.hero-typewriter {
+  position: relative;
+  padding-bottom: clamp(14px, 2vw, 24px);
+  text-shadow: 0 10px 42px rgba(0, 0, 0, 0.72);
+}
+
+.hero-typewriter::after {
+  content: "";
+  position: absolute;
+  inset-inline: 18%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--crimson-bright), transparent);
+  transform-origin: center;
+  animation: motionUnderlineReveal 620ms 220ms var(--motion-ease-out) both;
+}
+
+.hero-season-glow {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 34px rgba(139, 0, 20, 0.16);
+}
+
+/* Structure uses a deliberate parent-to-branches cadence; its glow is one-shot. */
+.structure-tree-reveal {
+  gap: 2px;
+}
+
+.structure-year-badge {
+  animation: motionStructureArrival 420ms 40ms var(--motion-ease-out) both;
+}
+
+.leader-node-group {
+  animation: motionStructureArrival 440ms 130ms var(--motion-ease-out) both;
+}
+
+.primary-bar {
+  animation: motionStructureArrival 520ms 180ms var(--motion-ease-out) both;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.56), 0 0 22px rgba(201, 14, 39, 0.12);
+}
+
+.branch-line:nth-of-type(1) { animation-delay: 220ms; }
+.branch-line:nth-of-type(3) { animation-delay: 340ms; }
+.branch-head:nth-of-type(2) { animation-delay: 670ms; }
+.branch-head:nth-of-type(4) { animation-delay: 790ms; }
+
+.assistant-bar {
+  animation: motionStructureArrival 460ms 420ms var(--motion-ease-out) both;
+}
+
+.assistant-bar:nth-child(2) { animation-delay: 520ms; }
+
+/* The IMPACT reveal keeps its two deliberate clicks and gains a composed frame. */
+.impact-hero-trigger {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(112px, 19vh, 190px);
+  padding-inline: clamp(16px, 4vw, 52px);
+  border-radius: 30px;
+}
+
+.impact-hero-trigger::before {
+  content: "";
+  position: absolute;
+  inset: 8% 4%;
+  z-index: -1;
+  border-radius: 28px;
+  background: radial-gradient(ellipse, rgba(201, 14, 39, 0.13), transparent 68%);
+  pointer-events: none;
+}
+
+.impact-word {
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.76), 0 0 34px rgba(255, 255, 255, 0.06);
+  animation: motionHeroArrival 460ms var(--motion-ease-out) both;
+}
+
+.impact-symbol {
+  text-shadow: 0 0 34px rgba(255, 31, 61, 0.42);
+}
+
+.impact-x5-burst {
+  transition: max-width 420ms var(--motion-ease-out), opacity 300ms ease,
+    transform 420ms var(--motion-ease-out);
+}
+
+.impact-details-cascade {
+  padding: 18px clamp(16px, 3vw, 34px) 20px;
+  border-top: 1px solid rgba(255, 31, 61, 0.46);
+  border-bottom: 1px solid rgba(255, 31, 61, 0.18);
+  background: linear-gradient(90deg, transparent, rgba(8, 9, 12, 0.3), transparent);
+}
+
+/* The scripture remains clickable to finish its reveal and now has clear focus. */
+.slide-2[role="button"] {
+  cursor: pointer;
+  outline: none;
+}
+
+.slide-2[role="button"]:focus-visible .verse-handwriting-box {
+  outline: 2px solid rgba(255, 31, 61, 0.78);
+  outline-offset: 12px;
+  border-radius: 8px;
+}
+
+.verse-handwriting-box {
+  position: relative;
+  max-width: min(1020px, 92vw);
+  padding: clamp(18px, 4vw, 44px) clamp(20px, 5vw, 58px);
+  border-right: 2px solid rgba(255, 31, 61, 0.58);
+  background: linear-gradient(90deg, transparent 0%, rgba(8, 9, 12, 0.24) 52%, transparent 100%);
+}
+
+.verse-handwriting-text {
+  line-height: 1.9;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.82);
+}
+
+.verse-ref-glow {
+  display: inline-block;
+  padding: 4px 18px;
+  border: 1px solid rgba(255, 31, 61, 0.34);
+  border-radius: 999px;
+  background: rgba(8, 9, 12, 0.52);
+}
+
+/* Media cards reveal in a compact stagger and share consistent focus feedback. */
+.tracks-main-heading {
+  position: relative;
+  padding-bottom: 14px;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.74);
+}
+
+.tracks-main-heading::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 34%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--crimson-bright), transparent);
+}
+
+.track-element-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(21, 23, 29, 0.84), rgba(7, 8, 11, 0.82));
+  border-color: rgba(255, 255, 255, 0.15);
+  border-radius: 22px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.16);
+  animation: motionGridArrival 460ms var(--motion-ease-out) both;
+  transition: transform 220ms var(--motion-ease-out), border-color 220ms ease,
+    background-color 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.track-element-card:focus-visible {
+  outline: 2px solid var(--crimson-bright);
+  outline-offset: 3px;
+}
+
+.track-element-card:hover,
+.track-element-card.open {
+  border-color: rgba(255, 31, 61, 0.65);
+  background: linear-gradient(145deg, rgba(35, 16, 22, 0.9), rgba(7, 8, 11, 0.9));
+}
+
+.track-icon-orb {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(255, 31, 61, 0.3);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  transition: transform 220ms var(--motion-ease-out), border-color 220ms ease;
+}
+
+.track-element-card:hover .track-icon-orb,
+.track-element-card.open .track-icon-orb {
+  transform: translateY(-2px) rotate(-3deg);
+  border-color: rgba(255, 31, 61, 0.62);
+}
+
+/* A spotlight entrance replaces the old perpetual box-shadow pulse. */
+.mystery-question-orb {
+  animation: motionSpotlightArrival 560ms var(--motion-ease-out) both;
+}
+
+.top-leader-reveal-stage {
+  animation: motionHeroArrival 460ms var(--motion-ease-out) both;
+}
+
+.top-leader-title-btn {
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 360ms var(--motion-ease-out), font-size 360ms var(--motion-ease-out),
+    padding 360ms var(--motion-ease-out), box-shadow 260ms ease;
+}
+
+.top-leader-name-card {
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
+}
+
+.top-leader-name-card.card-2 { animation-delay: 120ms; }
+
+/* Team names arrive as a readable group; all motion is one-shot. */
+.team-badge-glow {
+  background: linear-gradient(110deg, rgba(9, 10, 13, 0.94), rgba(47, 11, 20, 0.88));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.single-leader-header,
+.dual-leader-stage {
+  animation: motionStructureArrival 480ms var(--motion-ease-out) both;
+}
+
+.x-trigger-btn {
+  animation: motionSpotlightArrival 500ms 110ms var(--motion-ease-out) both;
+  box-shadow: 0 8px 22px rgba(201, 14, 39, 0.18);
+  transition: transform 220ms var(--motion-ease-out), background-color 220ms ease;
+}
+
+.x-trigger-btn:hover,
+.x-trigger-btn:focus-visible {
+  transform: scale(1.06);
+}
+
+.member-pill-card {
+  animation: motionMemberReveal 440ms calc(var(--idx, 0) * 35ms) var(--motion-ease-out) both;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+
+/* Podcast gets a contained stage and distinct rings, without additional assets. */
+.podcast-slide {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.podcast-slide::before,
+.podcast-slide::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(76vw, 760px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 31, 61, 0.13);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.podcast-slide::before {
+  background: radial-gradient(circle, rgba(139, 0, 20, 0.14), transparent 67%);
+}
+
+.podcast-slide::after {
+  width: min(59vw, 590px);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+
+.podcast-trigger {
+  box-shadow: 0 0 0 10px rgba(255, 31, 61, 0.045), 0 18px 54px rgba(139, 0, 20, 0.2);
+  transition: transform 260ms var(--motion-ease-out), box-shadow 260ms ease;
+}
+
+.podcast-trigger:hover,
+.podcast-trigger:focus-visible {
+  transform: scale(1.045);
+  box-shadow: 0 0 0 15px rgba(255, 31, 61, 0.065), 0 22px 62px rgba(139, 0, 20, 0.26);
+}
+
+.podcast-announcement {
+  position: relative;
+  width: min(100%, 800px);
+  padding: clamp(28px, 5.8vw, 68px) clamp(22px, 6vw, 76px);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-top-color: rgba(255, 31, 61, 0.68);
+  border-radius: 30px;
+  background: linear-gradient(145deg, rgba(20, 12, 16, 0.92), rgba(7, 8, 11, 0.94));
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.podcast-word {
+  font-size: clamp(2.8rem, 10.5vw, 7.4rem);
+  text-shadow: 0 8px 46px rgba(255, 31, 61, 0.24);
+}
+
+.podcast-leader {
+  font-size: clamp(1.5rem, 5.5vw, 3.4rem);
+}
+
+.podcast-role {
+  padding: 6px 18px;
+  border: 1px solid rgba(255, 31, 61, 0.32);
+  border-radius: 999px;
+  background: rgba(139, 0, 20, 0.17);
+}
+
+.podcast-replay {
+  transition: transform 220ms var(--motion-ease-out), border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.podcast-replay:hover {
+  transform: rotate(45deg);
+  border-color: var(--crimson-bright);
+}
+
+/* A short letter cadence gives the closing slide a deliberate final beat. */
+.thank-you-kinetic-word {
+  perspective: 700px;
+}
+
+.ty-char {
+  animation: motionThankYouLetter 620ms calc(var(--i) * 38ms) var(--motion-ease-out) both;
+}
+
+.ty-accent-bar {
+  transform-origin: center;
+  animation: motionUnderlineReveal 560ms 420ms var(--motion-ease-out) both;
+}
+
+.bottom-arrow-btn:focus-visible,
+.logo-menu-btn:focus-visible,
+.structure-main-trigger:focus-visible,
+.top-leader-title-btn:focus-visible,
+.mystery-question-orb:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .impact-details-cascade { gap: 12px; }
+  .tagline-sequence { gap: 7px; letter-spacing: 0.07em; }
+  .podcast-announcement { border-radius: 24px; }
+  .track-element-card { min-height: 128px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presentation-viewport .slide-inner,
+  .presentation-viewport .slide-inner *,
+  .presentation-viewport .splash-logo-halo,
+  .presentation-viewport .track-element-card,
+  .presentation-viewport .member-pill-card,
+  .presentation-viewport .ty-char,
+  .presentation-viewport .ty-accent-bar {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(a3lmy-presentation-slide),
+  ::view-transition-new(a3lmy-presentation-slide) {
+    animation: none !important;
+  }
+}
+
 .data-status-pill a,
 .data-status-pill button {
   background: rgba(255, 255, 255, 0.12);

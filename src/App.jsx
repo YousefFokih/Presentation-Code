@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo, memo } from "react";
+import { flushSync } from "react-dom";
 import "./styles.css";
 import {
   INITIAL_TEAMS,
@@ -14,6 +15,9 @@ import {
 import { loadPresentationTeams } from "./services/publicRoster";
 
 const TOTAL_SLIDES = SLIDES_META.length - 1; // 0..13 (14 slides total)
+const SUPPORTS_VIEW_TRANSITIONS =
+  typeof document !== "undefined" &&
+  typeof document.startViewTransition === "function";
 
 const RosterSlide = memo(function RosterSlide({ config }) {
   const [leadersRevealed, setLeadersRevealed] = useState(
@@ -119,6 +123,8 @@ function formatShortTimestamp(iso) {
 
 export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const currentSlideRef = useRef(currentSlide);
+  currentSlideRef.current = currentSlide;
   const [introExiting, setIntroExiting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -152,6 +158,8 @@ export default function App() {
 
   const touchStartRef = useRef(null);
   const preloadedIdsRef = useRef(new Set());
+  const viewTransitionRef = useRef(null);
+  const rosterRequestRef = useRef(0);
 
   const isPreviewQuery = useMemo(() => {
     if (typeof window === "undefined") return false;
@@ -159,8 +167,11 @@ export default function App() {
   }, []);
 
   const refreshTeams = useCallback(async () => {
+    const requestId = ++rosterRequestRef.current;
     const result = await loadPresentationTeams({ previewDraft: isPreviewQuery });
-    setRosterState(result);
+    if (requestId === rosterRequestRef.current) {
+      setRosterState(result);
+    }
   }, [isPreviewQuery]);
 
   useEffect(() => {
@@ -170,12 +181,14 @@ export default function App() {
       refreshTeams();
     };
     const handleOffline = () => {
+      rosterRequestRef.current += 1;
       setRosterState((prev) => ({ ...prev, offline: true, isStale: true }));
     };
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     return () => {
+      rosterRequestRef.current += 1;
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
@@ -186,22 +199,83 @@ export default function App() {
     [rosterState.teams]
   );
 
-  const handleNextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev < TOTAL_SLIDES ? prev + 1 : prev));
+  const navigateToSlide = useCallback((target) => {
+    const previous = currentSlideRef.current;
+    const next = typeof target === "function" ? target(previous) : target;
+    if (next === previous) return;
+
+    currentSlideRef.current = next;
+    document.documentElement.dataset.slideDirection =
+      next > previous ? "forward" : "backward";
+
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (
+      !prefersReducedMotion &&
+      typeof document.startViewTransition === "function"
+    ) {
+      try {
+        // A rapid second input should replace the in-flight visual transition
+        // immediately instead of asking the browser to implicitly cancel it.
+        const previousTransition = viewTransitionRef.current;
+        if (previousTransition) {
+          viewTransitionRef.current = null;
+          try {
+            previousTransition.skipTransition();
+          } catch {
+            // The transition may have settled between the ref check and skip.
+          }
+        }
+
+        const transition = document.startViewTransition(() =>
+          flushSync(() => setCurrentSlide(next))
+        );
+        viewTransitionRef.current = transition;
+
+        // All lifecycle promises can reject when a transition is interrupted
+        // or its update callback fails. Observe each promise independently so
+        // neither expected skips nor callback failures become unhandled.
+        transition.updateCallbackDone?.catch(() => {});
+        transition.ready?.catch(() => {});
+        transition.finished?.then(
+          () => {
+            if (viewTransitionRef.current === transition) {
+              viewTransitionRef.current = null;
+            }
+          },
+          () => {
+            if (viewTransitionRef.current === transition) {
+              viewTransitionRef.current = null;
+            }
+          }
+        );
+        return;
+      } catch {
+        // Older or constrained browsers continue with the CSS entrance fallback.
+        viewTransitionRef.current = null;
+      }
+    }
+
+    setCurrentSlide(next);
   }, []);
 
+  const handleNextSlide = useCallback(() => {
+    navigateToSlide((prev) => (prev < TOTAL_SLIDES ? prev + 1 : prev));
+  }, [navigateToSlide]);
+
   const handlePrevSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev > 0 ? prev - 1 : prev));
-  }, []);
+    navigateToSlide((prev) => (prev > 0 ? prev - 1 : prev));
+  }, [navigateToSlide]);
 
   const handleEnterFromLogo = useCallback(() => {
     if (introExiting) return;
     setIntroExiting(true);
     setTimeout(() => {
-      setCurrentSlide(1);
+      navigateToSlide(1);
       setIntroExiting(false);
     }, 360);
-  }, [introExiting]);
+  }, [introExiting, navigateToSlide]);
 
   // Reset per-slide interactions & preload ONLY next slide image
   useEffect(() => {
@@ -246,18 +320,18 @@ export default function App() {
         e.key === "ArrowDown" ||
         e.key === "PageDown"
       ) {
-        setCurrentSlide((prev) => (prev < TOTAL_SLIDES ? prev + 1 : prev));
+        navigateToSlide((prev) => (prev < TOTAL_SLIDES ? prev + 1 : prev));
       } else if (
         e.key === "ArrowRight" ||
         e.key === "ArrowUp" ||
         e.key === "PageUp"
       ) {
-        setCurrentSlide((prev) => (prev > 0 ? prev - 1 : prev));
+        navigateToSlide((prev) => (prev > 0 ? prev - 1 : prev));
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [navigateToSlide]);
 
   const handleTouchStart = (e) => {
     if (e.touches.length !== 1) return;
@@ -286,7 +360,9 @@ export default function App() {
 
   return (
     <div
-      className="presentation-viewport"
+      className={`presentation-viewport${
+        SUPPORTS_VIEW_TRANSITIONS ? " has-view-transitions" : ""
+      }`}
       dir="rtl"
       onClick={() => {
         if (menuOpen) setMenuOpen(false);
@@ -382,7 +458,7 @@ export default function App() {
                     }`}
                     style={{ "--idx": idx }}
                     onClick={() => {
-                      setCurrentSlide(slide.id);
+                      navigateToSlide(slide.id);
                       setMenuOpen(false);
                     }}
                   >
@@ -440,6 +516,7 @@ export default function App() {
               type="button"
               className={`structure-main-trigger ${s3Opened ? "opened" : ""}`}
               onClick={() => setS3Opened(true)}
+              aria-expanded={s3Opened}
             >
               هيكل اللجنة
             </button>
@@ -499,6 +576,7 @@ export default function App() {
               type="button"
               className={`impact-hero-trigger ${s4Expanded ? "expanded" : ""}`}
               aria-label={s4Revealed ? "Reveal the IMPACT details" : "Reveal IMPACT"}
+              aria-expanded={s4Expanded}
               onClick={() => {
                 if (!s4Revealed) setS4Revealed(true);
                 else setS4Expanded(true);
@@ -548,7 +626,16 @@ export default function App() {
                     key={track.id}
                     className={`track-element-card ${isOpen ? "open" : ""}`}
                     style={{ animationDelay: `${idx * 0.08}s` }}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isOpen}
                     onClick={() => setS5OpenTrack(isOpen ? null : track.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setS5OpenTrack(isOpen ? null : track.id);
+                      }
+                    }}
                   >
                     <div className="track-element-front">
                       <span className="track-icon-orb">{track.icon}</span>
@@ -574,6 +661,7 @@ export default function App() {
                 type="button"
                 className="mystery-question-orb"
                 onClick={() => setS6Stage(1)}
+                aria-label="Reveal the top leader"
                 title="اضغط لاكتشاف المفاجأة"
               >
                 <span>؟</span>
@@ -588,6 +676,7 @@ export default function App() {
                     s6Stage === 2 ? "lifted" : ""
                   }`}
                   onClick={() => setS6Stage(2)}
+                  aria-expanded={s6Stage === 2}
                 >
                   TOP LEADER
                 </button>
